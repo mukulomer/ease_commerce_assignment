@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  CREATED
+  PICKED_UP
+  IN_TRANSIT
+  DELIVERED
+  CANCELLED
+  FAILED
+}
+
+model Order {
+  id              String            @id @default(uuid())
+  externalOrderId String            @unique @map("external_order_id")
+  courierPartner  String            @map("courier_partner")
+  courierOrderId  String?           @map("courier_order_id")
+  awbNumber       String?           @map("awb_number")
+  status          OrderStatus       @default(CREATED)
+  requestPayload  Json              @map("request_payload")
+  responsePayload Json?             @map("response_payload")
+  errorMessage    String?           @map("error_message")
+  batchId         String?           @map("batch_id")
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+  trackingHistory TrackingHistory[]
+
+  @@index([courierOrderId])
+  @@index([batchId])
+  @@map("orders")
+}
+
+model TrackingHistory {
+  id         String   @id @default(uuid())
+  orderId    String   @map("order_id")
+  status     String
+  rawPayload Json     @map("raw_payload")
+  recordedAt DateTime @default(now()) @map("recorded_at")
+  order      Order    @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@map("tracking_history")
+}

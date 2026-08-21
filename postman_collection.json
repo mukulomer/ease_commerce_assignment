@@ -1,0 +1,87 @@
+{
+  "info": {
+    "name": "Courier Platform API",
+    "_postman_id": "courier-platform-v1",
+    "description": "Multi-Courier Integration Platform — all endpoints",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000" },
+    { "key": "order_id", "value": "" },
+    { "key": "batch_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Create Order (MockCourier)",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/orders",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"externalOrderId\": \"ORD-001\",\n  \"courierPartner\": \"mockcourier\",\n  \"sender\": {\n    \"name\": \"Alice\",\n    \"phone\": \"9999999999\",\n    \"address\": \"123 Sender St\",\n    \"city\": \"Mumbai\",\n    \"pincode\": \"400001\",\n    \"state\": \"Maharashtra\"\n  },\n  \"receiver\": {\n    \"name\": \"Bob\",\n    \"phone\": \"8888888888\",\n    \"address\": \"456 Receiver Rd\",\n    \"city\": \"Delhi\",\n    \"pincode\": \"110001\",\n    \"state\": \"Delhi\"\n  },\n  \"package\": {\n    \"weight\": 1.5,\n    \"length\": 20,\n    \"width\": 15,\n    \"height\": 10,\n    \"value\": 500,\n    \"description\": \"Electronics\"\n  },\n  \"paymentMode\": \"PREPAID\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Create Order (UrbaneBolt)",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/orders",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"externalOrderId\": \"ORD-002\",\n  \"courierPartner\": \"urbanebolt\",\n  \"sender\": {\n    \"name\": \"Alice\",\n    \"phone\": \"9999999999\",\n    \"address\": \"123 Sender St\",\n    \"city\": \"Mumbai\",\n    \"pincode\": \"400001\",\n    \"state\": \"Maharashtra\"\n  },\n  \"receiver\": {\n    \"name\": \"Bob\",\n    \"phone\": \"8888888888\",\n    \"address\": \"456 Receiver Rd\",\n    \"city\": \"Delhi\",\n    \"pincode\": \"110001\",\n    \"state\": \"Delhi\"\n  },\n  \"package\": {\n    \"weight\": 1.5,\n    \"length\": 20,\n    \"width\": 15,\n    \"height\": 10,\n    \"value\": 500,\n    \"description\": \"Electronics\"\n  },\n  \"paymentMode\": \"PREPAID\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Track Order",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/orders/{{order_id}}/track",
+        "header": []
+      }
+    },
+    {
+      "name": "Cancel Order",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/orders/{{order_id}}/cancel",
+        "header": []
+      }
+    },
+    {
+      "name": "Bulk Create Orders (MockCourier)",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/orders/bulk",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orders\": [\n    {\n      \"externalOrderId\": \"BULK-001\",\n      \"courierPartner\": \"mockcourier\",\n      \"sender\": {\n        \"name\": \"Alice\",\n        \"phone\": \"9999999999\",\n        \"address\": \"123 Sender St\",\n        \"city\": \"Mumbai\",\n        \"pincode\": \"400001\",\n        \"state\": \"Maharashtra\"\n      },\n      \"receiver\": {\n        \"name\": \"Bob\",\n        \"phone\": \"8888888888\",\n        \"address\": \"456 Receiver Rd\",\n        \"city\": \"Delhi\",\n        \"pincode\": \"110001\",\n        \"state\": \"Delhi\"\n      },\n      \"package\": {\n        \"weight\": 1.5,\n        \"length\": 20,\n        \"width\": 15,\n        \"height\": 10,\n        \"value\": 500,\n        \"description\": \"Electronics\"\n      },\n      \"paymentMode\": \"PREPAID\"\n    },\n    {\n      \"externalOrderId\": \"BULK-002\",\n      \"courierPartner\": \"urbanebolt\",\n      \"sender\": {\n        \"name\": \"Carol\",\n        \"phone\": \"7777777777\",\n        \"address\": \"789 Third St\",\n        \"city\": \"Bangalore\",\n        \"pincode\": \"560001\",\n        \"state\": \"Karnataka\"\n      },\n      \"receiver\": {\n        \"name\": \"Dave\",\n        \"phone\": \"6666666666\",\n        \"address\": \"321 Fourth Ave\",\n        \"city\": \"Chennai\",\n        \"pincode\": \"600001\",\n        \"state\": \"Tamil Nadu\"\n      },\n      \"package\": {\n        \"weight\": 0.5,\n        \"length\": 10,\n        \"width\": 8,\n        \"height\": 5,\n        \"value\": 200,\n        \"description\": \"Books\"\n      },\n      \"paymentMode\": \"COD\",\n      \"codAmount\": 200\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "name": "Get Batch Status",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/orders/batch/{{batch_id}}",
+        "header": []
+      }
+    },
+    {
+      "name": "Error: Unknown Courier",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/orders",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"externalOrderId\": \"ORD-ERR\",\n  \"courierPartner\": \"unknowncourier\",\n  \"sender\": { \"name\": \"A\", \"phone\": \"9999999999\", \"address\": \"x\", \"city\": \"y\", \"pincode\": \"400001\", \"state\": \"z\" },\n  \"receiver\": { \"name\": \"B\", \"phone\": \"8888888888\", \"address\": \"x\", \"city\": \"y\", \"pincode\": \"110001\", \"state\": \"z\" },\n  \"package\": { \"weight\": 1, \"length\": 10, \"width\": 10, \"height\": 10, \"value\": 100, \"description\": \"test\" },\n  \"paymentMode\": \"PREPAID\"\n}"
+        }
+      }
+    }
+  ]
+}
