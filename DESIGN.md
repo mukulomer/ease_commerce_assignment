@@ -28,8 +28,6 @@ Every error thrown anywhere in the app is caught by a single Express error middl
 
 | Decision | Chosen | Alternative | Why |
 |---|---|---|---|
-| Framework | Express | NestJS | Simpler, no magic, easier to understand the flow |
+| Framework | Express | NestJS | Simpler, no magic, easier to trace the request flow |
 | ORM | Prisma | TypeORM | Type-safe, schema-first, cleaner migrations |
 | Queue | BullMQ + Redis | In-process async | Survives restarts, per-job retry, responsive HTTP |
-| Runner | tsx | ts-node-dev | Compatible with TypeScript 7 |
-| Test transform | babel-jest | ts-jest | ts-jest doesn't yet support TypeScript 7 |

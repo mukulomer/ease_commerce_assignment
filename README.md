@@ -27,8 +27,21 @@ A production-quality Node.js/TypeScript backend that exposes a unified, courier-
 ```bash
 npm install
 cp .env.example .env
-# Edit .env with your real DB, Redis, and UrbaneBolt credentials
+# Edit .env with DB, Redis, and UrbaneBolt credentials (see table below)
 ```
+
+### UrbaneBolt UAT Credentials
+
+Use the following against the UrbaneBolt UAT environment:
+
+| Variable | Value |
+|---|---|
+| `URBANEBOLT_BASE_URL` | `https://uat.urbanebolt.in` |
+| `URBANEBOLT_USERNAME` | `info@urbanebolt.com` |
+| `URBANEBOLT_PASSWORD` | `your_urbanebolt_password` |
+| `URBANEBOLT_CUSTOMER_CODE` | `UEBCUS0008` |
+
+> To test without UrbaneBolt credentials, use `"courierPartner": "mockcourier"` in all requests. MockCourier requires no credentials and returns deterministic responses.
 
 ### Database
 
@@ -62,6 +75,7 @@ npm run build && npm start
 | `URBANEBOLT_BASE_URL` | UrbaneBolt UAT base URL | — |
 | `URBANEBOLT_USERNAME` | UrbaneBolt login username | — |
 | `URBANEBOLT_PASSWORD` | UrbaneBolt login password | — |
+| `URBANEBOLT_CUSTOMER_CODE` | UrbaneBolt customer code | — |
 | `RETRY_ATTEMPTS` | Courier API retry count | `3` |
 | `RETRY_DELAY_MS` | Base retry delay (ms), doubles each attempt | `500` |
 | `BULK_WORKER_CONCURRENCY` | BullMQ worker concurrency | `10` |
@@ -140,7 +154,16 @@ POST /api/v1/orders/bulk
 **Body:**
 ```json
 {
-  "orders": [ /* up to 100 order objects, each with same schema as single create */ ]
+  "orders": [
+    {
+      "externalOrderId": "ORD-001",
+      "courierPartner": "urbanebolt",
+      "sender": { "name": "Alice", "phone": "9999999999", "address": "123 Sender St", "city": "Mumbai", "pincode": "400001", "state": "Maharashtra" },
+      "receiver": { "name": "Bob", "phone": "8888888888", "address": "456 Receiver Rd", "city": "Delhi", "pincode": "110001", "state": "Delhi" },
+      "package": { "weight": 1.5, "length": 20, "width": 15, "height": 10, "value": 500, "description": "Electronics" },
+      "paymentMode": "PREPAID"
+    }
+  ]
 }
 ```
 
@@ -203,13 +226,13 @@ Tests use mocked Prisma and BullMQ — no live DB or Redis needed.
 
 ---
 
-## UrbaneBolt API Setup
+## UrbaneBolt API Reference
 
-The UrbaneBolt adapter has placeholder endpoint paths that need to be filled in from the official docs:  
-https://documenter.getpostman.com/view/19172174/2sAYHzFhxb
+API docs: https://documenter.getpostman.com/view/19172174/2sAYHzFhxb
 
-Look for `// TODO` comments in:
-- `src/couriers/urbanebolt/UrbaneBoltAdapter.ts`
-- `src/couriers/urbanebolt/urbanebolt.types.ts`
-
-Replace the placeholder paths and field names with the real values from the Postman docs.
+| Operation | Method | Endpoint |
+|---|---|---|
+| Auth | POST | `/api/v1/auth/getToken/` |
+| Create order | POST | `/api/v1/services/manifest/` |
+| Track | GET | `/api/v1/services/tracking-pub/?awb={awb}` |
+| Cancel | POST | `/api/v1/services/cancel/` |
