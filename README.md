@@ -226,6 +226,16 @@ Tests use mocked Prisma and BullMQ — no live DB or Redis needed.
 
 ---
 
+## Assumptions
+
+- **Return address** defaults to the sender address. UrbaneBolt requires a return address on every shipment; callers do not need to provide one separately.
+- **Service type** defaults to `SDD` (Same Day Delivery). Callers can override it by passing `serviceType` in the request body.
+- **AWB number** is used as the identifier for tracking and cancellation calls to UrbaneBolt, since that is what their API expects. The internal order UUID is used for all internal API calls.
+- **Bulk orders are processed asynchronously** — the caller must poll `GET /api/v1/orders/batch/:batch_id` for results. This was chosen over a synchronous response to keep the HTTP layer responsive under high courier latency.
+- **Failed orders can be retried** — if an order with a given `externalOrderId` previously failed, resubmitting the same `externalOrderId` will retry it rather than returning a duplicate error.
+
+---
+
 ## UrbaneBolt API Reference
 
 API docs: https://documenter.getpostman.com/view/19172174/2sAYHzFhxb

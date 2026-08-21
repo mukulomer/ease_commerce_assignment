@@ -16,7 +16,7 @@ import { ERROR_CODES } from '../errors/errorTypes';
 import { logger } from '../utils/logger';
 
 export const OrderService = {
-  async createOrder(payload: NormalizedOrderPayload) {
+  async createOrder(payload: NormalizedOrderPayload, requestId?: string) {
     // Idempotency check
     const existing = await prisma.order.findUnique({
       where: { externalOrderId: payload.externalOrderId },
@@ -75,7 +75,7 @@ export const OrderService = {
         },
       });
       logger.error(
-        { order_id: order.id, courier_partner: payload.courierPartner, err },
+        { order_id: order.id, courier_partner: payload.courierPartner, request_id: requestId, err },
         'Order creation failed'
       );
       throw err;
@@ -150,7 +150,7 @@ export const OrderService = {
     return updated;
   },
 
-  async createOrderWithBatch(payload: NormalizedOrderPayload, batchId: string) {
+  async createOrderWithBatch(payload: NormalizedOrderPayload, batchId: string, requestId?: string) {
     const existing = await prisma.order.findUnique({
       where: { externalOrderId: payload.externalOrderId },
     });
@@ -199,7 +199,7 @@ export const OrderService = {
           errorMessage: err instanceof Error ? err.message : 'Unknown error',
         },
       });
-      logger.error({ order_id: order.id, batch_id: batchId, err }, 'Batch order failed');
+      logger.error({ order_id: order.id, courier_partner: payload.courierPartner, batch_id: batchId, request_id: requestId, err }, 'Batch order failed');
       throw err;
     }
   },

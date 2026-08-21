@@ -8,7 +8,8 @@ export const OrdersController = {
   async createOrder(req: Request, res: Response, next: NextFunction) {
     try {
       const payload = CreateOrderSchema.parse(req.body);
-      const order = await OrderService.createOrder(payload);
+      const requestId = req.headers['x-request-id'] as string;
+      const order = await OrderService.createOrder(payload, requestId);
       res.status(201).json({ success: true, data: order });
     } catch (err) {
       next(err);
